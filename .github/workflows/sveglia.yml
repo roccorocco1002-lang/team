@@ -1,0 +1,12 @@
+name: Tieni sveglio il database
+on:
+  schedule:
+    - cron: '23 5 */2 * *'
+  workflow_dispatch:
+jobs:
+  sveglia:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Chiama il database
+        run: |
+          curl -sS -f -X POST "https://jznblddzvxifpdqwuanz.supabase.co/rest/v1/rpc/sveglia" -H "apikey: sb_publishable_l_Y81a8CMwaRyPL9cMgDLQ_6w1qi3VL" -H "Content-Type: application/json" -d '{}'
