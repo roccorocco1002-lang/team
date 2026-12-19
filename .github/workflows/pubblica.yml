@@ -1,0 +1,36 @@
+name: Pubblica l'app
+on:
+  push:
+    branches: [main]
+    paths: ['**.zip', '.github/workflows/pubblica.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  pubblica:
+    runs-on: ubuntu-latest
+    environment: github-pages
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Estrai lo zip caricato per ultimo
+        run: |
+          ZIP=$(git log --diff-filter=AM --name-only --pretty=format: -- '*.zip' | grep -m1 '\.zip$' || true)
+          if [ -z "$ZIP" ] || [ ! -f "$ZIP" ]; then echo "Nessuno zip da pubblicare"; exit 1; fi
+          echo "Pubblico $ZIP"
+          mkdir -p _site
+          unzip -q -o "$ZIP" -d _site
+          if [ ! -f _site/index.html ]; then D=$(dirname "$(find _site -name index.html | head -1)"); if [ -n "$D" ]; then cp -r "$D"/. _site/; fi; fi
+          test -f _site/index.html
+          touch _site/.nojekyll
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - uses: actions/deploy-pages@v4
